@@ -1,0 +1,6 @@
+{
+  "name": "FILMIIIAJ FILMS",
+  "description": "Cinematic Films. Powerful Stories. Video production, commercial editing, color grading, and visual storytelling studio by Ajay Kalyana.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
