@@ -32,7 +32,9 @@ export const PORTFOLIO_CATEGORIES = [
   'All',
   'Commercial Films',
   'Cafe & Restaurant Videos',
+  'Food Review',
   'Hotel & Hospitality',
+  'Bridal Shoot',
   'Instagram Reels',
   'Short Podcast',
 ] as const;
@@ -319,9 +321,9 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
   },
   {
-    id: 'food-review-film',
-    title: 'Food Review Film',
-    category: 'Cafe & Restaurant Videos',
+    id: 'carlos-food-review',
+    title: 'Carlos Food Review',
+    category: 'Food Review',
     duration: '00:33',
     aspectLabel: '9:16',
     year: '2026',
@@ -331,6 +333,21 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     videoUrl:
       'https://res.cloudinary.com/tt5udzte/video/upload/v1796885411/Carlos_27-08-2026_1.mp4',
     thumbnailOffsetSeconds: 8.3,
+    // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
+  },
+  {
+    id: 'vicky-varun-bridal-cinematic-film',
+    title: 'Vicky & Varun – Bridal Cinematic Film',
+    category: 'Bridal Shoot',
+    duration: '00:35',
+    aspectLabel: '9:16',
+    year: '2026',
+    role: 'Bridal Cinematography · Creative Editing · Color Grade',
+    summary:
+      'A stunning bridal and wedding cinematic film capturing elegance, beauty, emotions, and timeless wedding moments through creative filmmaking and professional video editing.',
+    videoUrl:
+      'https://res.cloudinary.com/tt5udzte/video/upload/v1796927547/vicky_varun-compressed.mp4',
+    thumbnailOffsetSeconds: 2,
     // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
   },
 ];
