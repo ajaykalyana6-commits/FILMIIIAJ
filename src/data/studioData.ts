@@ -21,7 +21,10 @@ export function getAutoVideoThumbnail(
   offsetSeconds = 2
 ): string {
   return videoUrl
-    .replace('/video/upload/', `/video/upload/so_${offsetSeconds},q_auto,f_jpg/`)
+    .replace(
+      '/video/upload/',
+      `/video/upload/w_900,c_limit,so_${offsetSeconds},q_auto,f_jpg/`
+    )
     .replace(/\.(mp4|mov|webm|m4v)(\?.*)?$/i, '.jpg$2');
 }
 
@@ -29,6 +32,7 @@ export const PORTFOLIO_CATEGORIES = [
   'All',
   'Commercial Films',
   'Cafe & Restaurant Videos',
+  'Hotel & Hospitality',
   'Instagram Reels',
   'Short Podcast',
 ] as const;
@@ -282,6 +286,51 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     videoUrl:
       'https://res.cloudinary.com/tt5udzte/video/upload/v1796815024/donora_12-08-2026.mp4',
     thumbnailOffsetSeconds: 4,
+    // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
+  },
+  {
+    id: 'cold-coffee-commercial',
+    title: 'Cold Coffee Commercial',
+    category: 'Cafe & Restaurant Videos',
+    duration: '00:22',
+    aspectLabel: '9:16',
+    year: '2026',
+    role: 'Food Videography · Sound Design · Color Grade',
+    summary:
+      'Refreshing cold coffee commercial capturing rich chocolate drizzle, slow-motion ice pours, and warm cinematic finishing.',
+    videoUrl:
+      'https://res.cloudinary.com/tt5udzte/video/upload/v1796813611/Shaina_India_10-08-2026.mp4',
+    thumbnailOffsetSeconds: 14,
+    // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
+  },
+  {
+    id: 'cinematic-hotel-film',
+    title: 'Cinematic Hotel Film',
+    category: 'Hotel & Hospitality',
+    duration: '00:29',
+    aspectLabel: '9:16',
+    year: '2026',
+    role: 'Cinematic Commercial · Hospitality Film',
+    summary:
+      'Luxury hospitality film showcasing refined suite interiors, warm ambient architectural lighting, and smooth cinematic camera movement.',
+    videoUrl:
+      'https://res.cloudinary.com/tt5udzte/video/upload/v1796885619/aw_studio_1.mp4',
+    thumbnailOffsetSeconds: 25,
+    // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
+  },
+  {
+    id: 'food-review-film',
+    title: 'Food Review Film',
+    category: 'Cafe & Restaurant Videos',
+    duration: '00:33',
+    aspectLabel: '9:16',
+    year: '2026',
+    role: 'Cinematic Food Review · Editing · Color Grade',
+    summary:
+      'Cinematic food review highlighting rich slow-cooked flavors, cream pours, and expressive culinary storytelling.',
+    videoUrl:
+      'https://res.cloudinary.com/tt5udzte/video/upload/v1796885411/Carlos_27-08-2026_1.mp4',
+    thumbnailOffsetSeconds: 8.3,
     // customThumbnailUrl: 'https://your-custom-thumbnail-url.jpg',
   },
 ];

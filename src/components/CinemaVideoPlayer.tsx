@@ -41,23 +41,41 @@ export function CinemaVideoPlayer({
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isBuffering, setIsBuffering] = useState(true);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     setHasError(false);
-    setIsBuffering(true);
+    setIsBuffering(false);
+    setIsPlaying(false);
     setCurrentTime(0);
     setDuration(0);
-  }, [src, retryCount]);
+
+    const el = videoRef.current;
+    if (!el || !autoPlay) return;
+
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // iOS Safari may block unmuted programmatic autoplay; keep Play button visible
+        setIsPlaying(false);
+        setIsBuffering(false);
+      });
+    }
+  }, [src, retryCount, autoPlay]);
 
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      setIsFullscreen(Boolean(document.fullscreenElement || doc.webkitFullscreenElement));
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
   }, []);
 
   const togglePlay = async () => {
@@ -67,20 +85,23 @@ export function CinemaVideoPlayer({
       try {
         await el.play();
       } catch {
-        // Browser prevented unmuted autoplay; user can tap Play directly
+        // Browser prevented playback; user can tap Play directly
         setIsPlaying(false);
+        setIsBuffering(false);
       }
     } else {
       el.pause();
     }
   };
 
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement> | React.FormEvent<HTMLInputElement>) => {
     const el = videoRef.current;
     if (!el) return;
-    const nextTime = Number(e.target.value);
-    el.currentTime = nextTime;
-    setCurrentTime(nextTime);
+    const nextTime = Number(e.currentTarget.value);
+    if (Number.isFinite(nextTime)) {
+      el.currentTime = nextTime;
+      setCurrentTime(nextTime);
+    }
   };
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -106,7 +127,13 @@ export function CinemaVideoPlayer({
   };
 
   const toggleFullscreen = async () => {
-    const container = containerRef.current;
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const container = containerRef.current as (HTMLDivElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    }) | null;
     const videoEl = videoRef.current as (HTMLVideoElement & {
       webkitEnterFullscreen?: () => void;
     }) | null;
@@ -114,19 +141,29 @@ export function CinemaVideoPlayer({
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
+      } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+        await doc.webkitExitFullscreen();
       } else if (container?.requestFullscreen) {
         await container.requestFullscreen();
       } else if (videoEl?.webkitEnterFullscreen) {
         videoEl.webkitEnterFullscreen();
+      } else if (container?.webkitRequestFullscreen) {
+        await container.webkitRequestFullscreen();
       }
     } catch {
-      // Ignore fullscreen rejection if blocked by iframe policy
+      if (videoEl?.webkitEnterFullscreen) {
+        try {
+          videoEl.webkitEnterFullscreen();
+        } catch {
+          // Ignore fullscreen rejection if blocked by policy
+        }
+      }
     }
   };
 
   const handleRetry = () => {
     setHasError(false);
-    setIsBuffering(true);
+    setIsBuffering(false);
     setRetryCount((c) => c + 1);
   };
 
@@ -171,19 +208,35 @@ export function CinemaVideoPlayer({
           <video
             key={`${src}-${retryCount}`}
             ref={videoRef}
+            src={src}
             poster={poster}
             autoPlay={autoPlay}
             playsInline
-            preload="metadata"
+            webkit-playsinline="true"
+            x-webkit-airplay="allow"
+            preload="auto"
             onClick={togglePlay}
             onPlay={() => {
               setIsPlaying(true);
               setIsBuffering(false);
             }}
-            onPause={() => setIsPlaying(false)}
-            onEnded={() => setIsPlaying(false)}
+            onPlaying={() => {
+              setIsPlaying(true);
+              setIsBuffering(false);
+            }}
+            onPause={() => {
+              setIsPlaying(false);
+              setIsBuffering(false);
+            }}
+            onEnded={() => {
+              setIsPlaying(false);
+              setIsBuffering(false);
+            }}
             onWaiting={() => setIsBuffering(true)}
+            onSuspend={() => setIsBuffering(false)}
+            onLoadedData={() => setIsBuffering(false)}
             onCanPlay={() => setIsBuffering(false)}
+            onCanPlayThrough={() => setIsBuffering(false)}
             onLoadedMetadata={(e) => {
               const target = e.currentTarget;
               setDuration(target.duration || 0);
@@ -198,7 +251,6 @@ export function CinemaVideoPlayer({
             }}
             className="h-full max-h-full w-full cursor-pointer bg-black object-contain"
           >
-            <source src={src} type="video/mp4" />
             Your browser does not support HTML5 video playback.
           </video>
 
@@ -244,7 +296,8 @@ export function CinemaVideoPlayer({
                 step={0.1}
                 value={currentTime}
                 onChange={handleSeek}
-                className="absolute inset-0 h-5 w-full cursor-pointer opacity-0"
+                onInput={handleSeek}
+                className="absolute inset-0 h-6 w-full cursor-pointer opacity-0 touch-none"
               />
             </div>
 

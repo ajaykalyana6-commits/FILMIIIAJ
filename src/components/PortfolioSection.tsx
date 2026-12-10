@@ -146,7 +146,7 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
                         src={posterUrl}
                         alt={project.title}
                         referrerPolicy="no-referrer"
-                        loading="lazy"
+                        decoding="async"
                         onError={() =>
                           setFailedThumbnails((prev) => ({ ...prev, [project.id]: true }))
                         }

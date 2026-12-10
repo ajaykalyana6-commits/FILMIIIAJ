@@ -46,7 +46,7 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
       onClick={onClose}
     >
       <div
-        className={`relative flex max-h-[92vh] w-full flex-col ${
+        className={`relative flex max-h-[92dvh] w-full flex-col ${
           isVertical
             ? 'max-w-[440px]'
             : isSquare
@@ -79,22 +79,24 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
         </div>
 
         {/* Responsive Video Player */}
-        <div
-          className={`relative min-h-0 w-full flex-1 bg-black ${
-            isVertical
-              ? 'aspect-[9/16] max-h-[70vh] mx-auto'
-              : isSquare
-                ? 'aspect-square max-h-[70vh] mx-auto'
-                : 'aspect-video'
-          }`}
-        >
-          <CinemaVideoPlayer
-            src={video.videoUrl}
-            poster={video.posterUrl}
-            title={video.title}
-            aspectRatio={video.aspectLabel}
-            autoPlay
-          />
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+          <div
+            className={`relative w-full bg-black ${
+              isVertical
+                ? 'aspect-[9/16] max-h-[64dvh] max-w-[360px] sm:max-w-[400px]'
+                : isSquare
+                  ? 'aspect-square max-h-[64dvh] max-w-[540px]'
+                  : 'aspect-video max-h-[68dvh]'
+            }`}
+          >
+            <CinemaVideoPlayer
+              src={video.videoUrl}
+              poster={video.posterUrl}
+              title={video.title}
+              aspectRatio={video.aspectLabel}
+              autoPlay
+            />
+          </div>
         </div>
 
         {/* Bottom Description Bar */}
